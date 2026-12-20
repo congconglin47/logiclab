@@ -11,9 +11,10 @@ const videos=[
 const lessons=[null,
 {
  title:'循序邏輯入門', desc:'從組合電路出發，認識記憶、回授與時脈。',ref:'5-1、5-2',min:10,vid:[1],lab:1,
+ en:{"title":"Introduction to Sequential Logic","idea":"A sequential circuit remembers its past through its present state.","question":"The light is on. If x is 1 for two consecutive clock cycles, is the light on after the second cycle?","reason":"Yes. Each 1 toggles the light. It turns off on the first clock edge and back on at the second."},
  body:`# 一顆按鈕，兩種行為
 按住門鈴，鬆手就不響。若把按下記為 x＝1，響鈴記為 y＝1，這個簡化模型只需 y＝x。現在換成按一下開、再按一下關的燈。即使現在都沒按，燈也可能亮或暗。要預測下一次的結果，電路得先記住燈現在是亮還是暗。
-**組合電路**把當下輸入映成輸出。**循序電路**多了能保存歷史資訊的記憶元件。足以決定往後行為的資訊叫作「狀態」。只需分辨亮、暗兩種情況，所以這盞燈用 1 個位元就夠。
+**組合電路**（combinational circuit）把當下輸入映成輸出。**循序電路**（sequential circuit）多了能保存歷史資訊的記憶元件。足以決定往後行為的資訊叫作**狀態**（state）。只需分辨亮、暗兩種情況，所以這盞燈用 1 個位元就夠。
 # 先讀懂式子裡的符號
 把 0、1 當作假、真。相鄰的字母表示 AND，撇號 ′ 是 NOT，加號是 OR。先反相，再算 AND，最後 OR。⊕ 是互斥或 XOR，兩個輸入不同才是 1。
 |A|B|A′|AB|A＋B|A ⊕ B
@@ -23,12 +24,12 @@ const lessons=[null,
 |1|1|0|1|1|0
 布林加法中 1＋1＝1。要表示二進位數值相加才會有進位，例如 01 加 01 得到 10。讀計數器時，把最右邊當最低位，101₂ 就是 1×4＋0×2＋1×1＝5。
 # 一拍之內，誰先做什麼
-記憶元件輸出的是**現態 Q**。這條線接回組合邏輯，稱為回授。組合邏輯利用 Q 和輸入 x 算出候選的**次態 Q⁺**。同步電路在指定的時脈邊緣一起寫入新狀態，邊緣之間有時間讓組合邏輯算完。非同步電路的狀態變化則不必等共同時脈。
+記憶元件輸出的是**現態 Q**（present state）。這條線接回組合邏輯，稱為**回授**（feedback）。組合邏輯利用 Q 和輸入 x 算出候選的**次態 Q⁺**（next state）。同步電路在指定的**時脈邊緣**（clock edge）一起寫入新狀態，邊緣之間有時間讓組合邏輯算完。非同步電路的狀態變化則不必等共同時脈。
 =輸入 x、現態 Q → 組合邏輯 → 次態 Q⁺ → 記憶元件 → 新的 Q
 輸出可以直接讀記憶的值，也可以由邏輯閘另外算出。Q⁺ 是「下一拍的 Q」，上標加號沒有加一的意思。
 # 例題｜寫出按鍵燈的狀態表
-假設按鍵已去彈跳，按一次只送出一拍的 x＝1。把燈亮記成 Q＝1。沒按就保持，有按就翻轉。先用這兩句話把表格填完。
-|Q|x|Q⁺|這次動作
+假設按鍵已去彈跳，按一次只送出一拍的 x＝1。把燈亮記成 Q＝1。沒按就**保持**（hold），有按就**翻轉**（toggle）。先用這兩句話把表格填完。
+|Q|x|Q⁺|動作 Action
 |0|0|0|維持暗
 |0|1|1|開燈
 |1|0|1|維持亮
@@ -42,24 +43,25 @@ const lessons=[null,
 },
 {
  title:'閂鎖器與正反器',desc:'比較 SR、D 閂鎖器與邊緣觸發的差異。',ref:'5-3、5-4',min:14,vid:[2,3,5],lab:1,
+ en:{"title":"Latches and Flip-Flops","idea":"A latch can follow its input throughout an active level. A flip-flop samples its input at a clock edge.","question":"The master latch is transparent when CLK is high and the slave latch is transparent when CLK is low. On which edge does Q update?","reason":"On the falling edge. The master holds the last input as the slave opens and passes that value to Q."},
  body:`# 兩個邏輯閘怎麼記住一個位元
-先看 NOR 閘，任一輸入為 1 就輸出 0，只有全 0 才輸出 1。把兩個 NOR 的輸出交叉接回對方，形成 SR 閂鎖器（latch）。上方輸出稱作 Q，下方輸出記為 Q̅。
+先看 NOR 閘，任一輸入為 1 就輸出 0，只有全 0 才輸出 1。把兩個 NOR 的輸出交叉接回對方，形成 **SR 閂鎖器**（SR latch）。上方輸出稱作 Q，下方輸出記為 Q̅。
 =Q ＝ (R ＋ Q̅)′　　Q̅ ＝ (S ＋ Q)′
 令 S＝1、R＝0。下方 NOR 被迫輸出 0，上方看到兩個 0，於是 Q＝1。放開 S 後，Q 的 1 仍足以使下方維持 0。這個回授讓資料留下來。R 是 reset，能做相反的事。
 # 先看有效電位，再查 SR 表
 |操作|NOR 的 S,R|NAND 的 S̅,R̅|穩定後 Q
-|保持|00|11|原值
+|保持 Hold|00|11|原值
 |設定 Set|10|01|1
 |清除 Reset|01|10|0
-|禁止|11|00|不能當正常狀態
-NAND 有任一輸入為 0，輸出就被迫為 1，因此直接耦合的 NAND 型是低有效。NOR 禁止時兩端都為 0，NAND 禁止時兩端都為 1。若同時解除，哪一邊先穩定會受實際延遲左右，不能保證最後的 Q。
+|禁止 Invalid|11|00|不能當正常狀態
+NAND 有任一輸入為 0，輸出就被迫為 1，因此直接耦合的 NAND 型是**低有效**（active low）。NOR 禁止時兩端都為 0，NAND 禁止時兩端都為 1。若同時解除，哪一邊先穩定會受實際延遲左右，不能保證最後的 Q。
 # D 閂鎖器的透明區間
-用致能 E 控制高有效 SR，把 S 接 ED、R 接 ED′。E＝0 時 S、R 同為 0，保留舊值。E＝1 時兩者一正一反，Q 跟著 D 變。這避免了理想邏輯中 S、R 同時為 1。
+用**致能 E**（enable） 控制**高有效**（active high） SR，把 S 接 ED、R 接 ED′。E＝0 時 S、R 同為 0，保留舊值。E＝1 時兩者一正一反，Q 跟著 D 變。這避免了理想邏輯中 S、R 同時為 1。
 =Q⁺ ＝ ED ＋ E′Q
-**電位敏感**的 D latch 在整段 E＝1 期間都透明。如果 D 在這段期間變了三次，Q 也可能跟著變三次。讀符號時，小三角形代表邊緣觸發，時脈三角形前再加反相圈代表負緣。
+**電位敏感**（level-sensitive）的 D latch 在整段 E＝1 期間都透明。如果 D 在這段期間變了三次，Q 也可能跟著變三次。讀符號時，小三角形代表**邊緣觸發**（edge-triggered），時脈三角形前再加反相圈代表負緣。
 # 主從結構與邊緣觸發
 把兩個相反電位開啟的閂鎖器串起來。若主級在 CLK 高時透明，從級在 CLK 低時透明，高電位時只有主級接收新資料。下降緣一到，主級關閉，從級才把剛才的值送到輸出。從外面看，更新發生在下降緣。對調開啟電位就能形成正緣行為。
-正緣 D 正反器（flip-flop，FF）只在 0 → 1 取樣。非同步 PRE、CLR 則可直接設定或清除輸出，不必等邊緣。若腳位帶上橫線或小圓圈，0 才有效。兩者同時有效時要依元件規格處理，答題時通常列為禁止。
+正緣 D **正反器**（flip-flop, FF）只在 0 → 1 取樣。非同步 PRE、CLR 則可直接設定或清除輸出，不必等邊緣。若腳位帶上橫線或小圓圈，0 才有效。兩者同時有效時要依元件規格處理，答題時通常列為禁止。
 # 例題｜同一段資料，兩種答案
 起初 CLK＝0、D＝0、Q＝0。CLK 升高後，D 才變成 1，並一直維持到 CLK 下降。忽略傳播延遲，且改變時離邊緣足夠遠。
 |事件|高有效 D latch|正緣 D FF
@@ -73,22 +75,23 @@ NAND 有任一輸入為 0，輸出就被迫為 1，因此直接耦合的 NAND �
 },
 {
  title:'特性表與激發表',desc:'推導 D、JK、T 的次態方程式與轉換方法。',ref:'5-4、5-8',min:16,vid:[4,12,13,14],lab:1,
+ en:{"title":"Characteristic and Excitation Tables","idea":"A characteristic table predicts the next state. An excitation table tells you which inputs can produce a desired transition.","question":"Must J and K both be 0 to keep a JK flip-flop in state 1?","reason":"No. When Q is 1, K must be 0, but J can be either 0 or 1. Write X0 in the excitation table."},
  body:`# 同一個元件，有兩種提問方向
-已知目前 Q＝0、J＝1、K＝1，下一拍會變成什麼？這是**分析**，查特性表（characteristic table）。換一個問題，如果我要讓 Q 從 0 變成 1，應該怎麼接 J、K？這是**設計**，查激發表（excitation table）。
+已知目前 Q＝0、J＝1、K＝1，下一拍會變成什麼？這是**分析**（analysis），查**特性表**（characteristic table）。換一個問題，如果我要讓 Q 從 0 變成 1，應該怎麼接 J、K？這是**設計**（design），查**激發表**（excitation table）。
 # 往前算，從輸入求次態
 D 型複製 D。T 是 toggle，T＝0 保持，T＝1 翻轉。JK 在 00 時保持、01 清除、10 設定。當兩個輸入都是 1，JK 會翻轉，這一列正好與 SR 的禁止條件不同。
 |輸入 JK|原 Q＝0 時 Q⁺|原 Q＝1 時 Q⁺|動作
-|00|0|1|保持
-|01|0|0|清除
-|10|1|1|設為 1
-|11|1|0|翻轉
-直著看 Q＝0 這一欄，Q⁺ 只跟 J 一樣。再看 Q＝1 這一欄，Q⁺ 剛好等於 K 的反相。用 Q′、Q 各自選出對應情形，再把結果合起來，就得到 JK 的特性式。
+|00|0|1|保持 Hold
+|01|0|0|清除 Reset
+|10|1|1|設定 Set
+|11|1|0|翻轉 Toggle
+如何讀出**特性方程式**（characteristic equation）？直著看 Q＝0 這一欄，Q⁺ 只跟 J 一樣。再看 Q＝1 這一欄，Q⁺ 剛好等於 K 的反相。用 Q′、Q 各自選出對應情形，再把結果合起來，就得到 JK 的特性式。
 =D 型　Q⁺ ＝ D
 =JK 型　Q⁺ ＝ JQ′ ＋ K′Q
 =T 型　Q⁺ ＝ T ⊕ Q ＝ TQ′ ＋ T′Q
 =高有效 SR　Q⁺ ＝ S ＋ R′Q，且 SR ＝ 0
 # 反過來，為每一種轉移找輸入
-例如 0 → 1，可以用 JK＝10 設定，也能用 11 翻轉。共同條件是 J 必須為 1，K 任意，所以寫 1X。X 代表兩種值都符合需求，可以選有利於化簡的值。
+例如 0 → 1，可以用 JK＝10 設定，也能用 11 翻轉。共同條件是 J 必須為 1，K 任意，所以寫 1X。**無關項 X**（don’t care）代表兩種值都符合需求，可以選有利於化簡的值。
 |Q → Q⁺|D|T|J K|S R（高有效）
 |0 → 0|0|0|0 X|0 X
 |0 → 1|1|1|1 X|1 0
@@ -112,8 +115,9 @@ J 在有要求的兩列都等於 D，另外兩格任意，直接接 D 即可。�
 },
 {
  title:'時序圖與傳播延遲',desc:'逐拍畫出波形，檢查建立時間與保持時間。',ref:'5-4',min:15,vid:[3,5],lab:1,
+ en:{"title":"Timing Diagrams and Propagation Delay","idea":"Data must be stable before and after the sampling edge. The output changes after a delay.","question":"The rising edge occurs at 35 ns. The setup and hold times are 2 ns and 1 ns, respectively. Which requirement is violated if D changes at 35.5 ns?","reason":"The hold time is violated. D must stay stable until 36 ns, but it changes 0.5 ns too early."},
  body:`# 看清楚一拍有多長
-CLK 從 0 變 1 是正緣 ↑，從 1 變 0 是負緣 ↓。相鄰兩個正緣的時間差叫週期 T，頻率 f＝1/T。週期為 10 ns，就代表每秒一億拍，也就是 100 MHz。除非題目說雙緣觸發，否則一個週期只取樣一次。
+CLK 從 0 變 1 是**正緣**（rising edge） ↑，從 1 變 0 是**負緣**（falling edge） ↓。相鄰兩個正緣的時間差叫**週期 T**（clock period），**頻率 f**（frequency）＝1/T。週期為 10 ns，就代表每秒一億拍，也就是 100 MHz。除非題目說雙緣觸發，否則一個週期只取樣一次。
 # 例題｜負緣 JK 的波形
 先找時脈腳的三角形和反相圈，在所有下降緣畫直線。假設 Q 初值 0，資料在取樣附近都穩定。正緣處的 J、K 即使改變，也不用另填一列。
 |負緣編號|J|K|取樣前 Q|動作|更新後 Q
@@ -124,11 +128,11 @@ CLK 從 0 變 1 是正緣 ↑，從 1 變 0 是負緣 ↓。相鄰兩個正緣�
 |5|0|1|1|清除|0
 若忽略延遲，就從每條直線開始畫新值，兩條直線間保持水平。若 tCQ＝2 ns，負緣在 10 ns，Q 的變化要畫在 12 ns。若第三、四個負緣之間有低有效 CLR 被拉低，即使沒到負緣，也要先把 Q 清成 0。
 # 資料必須在哪段時間穩定
-**建立時間 tsetup** 是取樣前要穩定多久，**保持時間 thold** 是取樣後還要穩定多久。正緣在 20 ns，建立時間 3 ns、保持時間 1 ns，D 就必須在 17 至 21 ns 保持同一個值。若 D 在 19 ns 才變，這一拍的結果無法保證，可能出現亞穩態。
+**建立時間 tsetup**（setup time） 是取樣前要穩定多久，**保持時間 thold**（hold time） 是取樣後還要穩定多久。正緣在 20 ns，建立時間 3 ns、保持時間 1 ns，D 就必須在 17 至 21 ns 保持同一個值。若 D 在 19 ns 才變，這一拍的結果無法保證，可能出現**亞穩態**（metastability）。
 =取樣前穩定區 → 有效緣 → 取樣後穩定區
-tCQ 指的是時脈觸發到輸出反應的延遲。建立與保持時間是對輸入的要求，傳播延遲描述的是何時能看到輸出。
+tCQ 指的是時脈觸發到輸出反應的延遲。建立與保持時間是對輸入的要求，**傳播延遲**（propagation delay）描述的是何時能看到輸出。
 # 進階｜同一時脈下的兩個正反器
-第一顆送出資料，經過組合邏輯，到第二顆的 D。先忽略時脈偏移與抖動。資料最慢的那條路徑要在下一拍前提早 tsetup 抵達。最快的路徑又不能太早覆蓋同一緣正在採樣的舊值。
+第一顆送出資料，經過組合邏輯，到第二顆的 D。先忽略**時脈偏移**（clock skew）與抖動。資料最慢的那條路徑要在下一拍前提早 tsetup 抵達。最快的路徑又不能太早覆蓋同一緣正在採樣的舊值。
 =T ≥ tCQ,max ＋ tlogic,max ＋ tsetup
 =tCQ,min ＋ tlogic,min ≥ thold
 上式的 max 取最晚穩定時間，min 取最早可能變動時間。若有多條並行路徑，要逐條檢查。串接的延遲才在同一路徑上相加。
@@ -141,14 +145,15 @@ tCQ 指的是時脈觸發到輸出反應的延遲。建立與保持時間是對�
 },
 {
  title:'循序電路分析',desc:'從接線找出次態，畫狀態圖，讀懂電路如何偵測輸入。',ref:'5-5、5-6',min:19,vid:[6,7,8],lab:2,
+ en:{"title":"Sequential Circuit Analysis","idea":"Use the present state and current input to compute both the output and the next state before updating the flip-flops.","question":"In the first D flip-flop circuit, AB starts at 10. What output sequence does y produce for two consecutive zeros?","reason":"The output sequence is 1, 0. With x = 0, y equals A OR B. The first zero changes AB from 10 to 00, so the second zero produces 0."},
  body:`# 沿著接線找出三種方程式
 拿到電路圖，先找共用時脈的正反器。把兩個 Q 端分別命名為 A、B，用 AB 表示現態。從每個 D、J、K 或 T 端沿著線往回看，遇到一個邏輯閘就寫下運算，直到碰到外部輸入或 Q 端為止。回到 Q 就可以停，因為它的值已由上一拍決定。
-**輸入方程式**描述接到正反器腳位的值。把它代入特性方程式，得到預測下一拍的**狀態方程式**。另外沿著外部輸出 y 往回找，得到**輸出方程式**。
+**輸入方程式**（flip-flop input equation）描述接到正反器腳位的值。把它代入特性方程式，得到預測下一拍的**狀態方程式**（state equation）。另外沿著外部輸出 y 往回找，得到**輸出方程式**（output equation）。
 # 例題｜兩個 D 正反器在記什麼
 講義的電路把 Ax 和 Bx 做 OR 送入第一級，另一級收到 A 的反相與 x 的 AND。輸出端則把 A、B 做 OR，再與 x′ 做 AND。
 =Dₐ ＝ Ax ＋ Bx　　Dᵦ ＝ A′x　　y ＝ (A＋B)x′
-因為 D 型在有效緣直接抄入資料，所以 A⁺＝(A＋B)x，B⁺＝A′x。兩個狀態位元配一個輸入，共有 2³＝8 列。先看 x＝0 的四列，兩個 D 都是 0，y 取決於 A 或 B 有沒有 1。再看 x＝1 的四列，y 一律是 0。
-|現態 AB|x|Dₐ|Dᵦ|次態 A⁺B⁺|y
+因為 D 型在有效緣直接抄入資料，所以 A⁺＝(A＋B)x，B⁺＝A′x。這張**狀態表**（state table）用兩個狀態位元配一個輸入，共有 2³＝8 列。先看 x＝0 的四列，兩個 D 都是 0，y 取決於 A 或 B 有沒有 1。再看 x＝1 的四列，y 一律是 0。
+|現態 Present state AB|x|Dₐ|Dᵦ|次態 Next state A⁺B⁺|y
 |00|0|0|0|00|0
 |00|1|0|1|01|0
 |01|0|0|0|00|1
@@ -158,7 +163,7 @@ tCQ 指的是時脈觸發到輸出反應的延遲。建立與保持時間是對�
 |11|0|0|0|00|1
 |11|1|1|0|10|0
 # 從表格畫出狀態圖
-畫四個圓圈，分別寫 00、01、10、11。每列從現態畫箭頭到次態，箭頭上記「輸入／輸出」。例如 01 有兩條出路，標 0/1 的箭頭回到 00，標 1/0 的箭頭走向 11。從 10 出發接到 1 時要畫自迴圈。
+這種只有有限個狀態的模型稱為**有限狀態機**（finite state machine, FSM）。畫**狀態圖**（state diagram）時，先畫四個圓圈，分別寫 00、01、10、11。每列從現態畫箭頭到次態，箭頭上記「輸入／輸出」。例如 01 有兩條出路，標 0/1 的箭頭回到 00，標 1/0 的箭頭走向 11。從 10 出發接到 1 時要畫自迴圈。
 =00 →（1/0）01 →（1/0）11 →（0/1）00 →（1/0）01
 從 00 送入 1101，輸出是 0010。觀察所有箭頭，只要剛讀過 1，狀態就不會是 00。接著第一個 0 會讓 y 變成 1，並把狀態帶回 00。這個電路能找出一串 1 後面的第一個 0。
 # JK 與 T 要多做哪一步
@@ -172,7 +177,7 @@ x＝0 時四個狀態各自保持。x＝1 時 B 每拍翻轉，只有舊的 B＝
 前面的 D 電路是 **Mealy**。在同一個現態 01，改變 x 就能改變 y，所以把輸出寫在箭頭上。輸入在兩個時脈緣之間變動時，輸出也可能跟著改變。
 T 電路是 **Moore**。y 只看現態，只有 11 的輸出是 1。把節點寫成 11/1，箭頭只要標 x。判斷模型時看輸出方程式，兩者的次態都可以受 x 影響。
 # 用 Verilog 對照第一張表
-這段行為描述用同步重置，rst＝1 時要等上升緣才清零。assign 讓 y 隨組合邏輯更新。
+這段行為描述用**同步重置**（synchronous reset），rst＝1 時要等上升緣才清零。assign 讓 y 隨組合邏輯更新。
 ~module detect(input clk, rst, x, output y);
 ~  reg A, B;
 ~  always @(posedge clk) begin
@@ -186,15 +191,16 @@ T 電路是 **Moore**。y 只看現態，只有 11 的輸出是 1。把節點寫
 ~  end
 ~  assign y = (A | B) & ~x;
 ~endmodule
-時脈區塊用非阻塞指派（<=），先算右側，再排定更新。組合邏輯的 always @* 常用阻塞指派（=），後面的敘述能讀到剛寫入的值。若用結構描述，就實例化兩個 D 正反器模組，將 AND、OR 和反相器的結果接到對應的 D 端。
+時脈區塊用**非阻塞指派**（nonblocking assignment），寫作 <=，先算右側，再排定更新。組合邏輯的 always @* 常用阻塞指派（=），後面的敘述能讀到剛寫入的值。若用結構描述，就實例化兩個 D 正反器模組，將 AND、OR 和反相器的結果接到對應的 D 端。
 >試著把兩行更新改成阻塞指派。原本 AB＝01、x＝1，A 先變成 1，B 若用這個新 A 計算就得 0，錯成 10。對照表格，兩個正反器同時取樣應得到 11。`,
  recap:['先讀腳位的輸入式，再套正反器特性式，最後單獨求輸出。','Mealy 在邊上標輸入／輸出。Moore 在節點標狀態／輸出。','同一拍都用舊值計算。Verilog 時脈區塊用非阻塞指派。'],
  check:['第一個 D 電路在 AB＝10 時連續收到兩個 0，兩拍的 y 各是多少？','依序為 1、0。第一個 0 到來時舊狀態是 10，y＝1。更新到 00 後，下一個 0 得到 y＝0。']
 },
 {
  title:'狀態化簡與電路設計',desc:'用等價分組和卡諾圖，做出能辨認重疊 101 的電路。',ref:'5-7、5-8',min:22,vid:[9,10,11,12,13,14,15],lab:2,
+ en:{"title":"State Reduction and Circuit Design","idea":"Two states are equivalent if every possible input sequence produces the same output sequence from either state.","question":"Starting in S0, at which clock cycles does the detector recognize 101 in the input stream 110101? Allow overlapping matches.","reason":"Cycles 4 and 6. The last 1 of the first match also starts the second match, so the detector returns to S1."},
  body:`# 什麼情況可以合併兩個狀態
-如果從兩個狀態出發，送入任何相同的輸入序列，觀察到的輸出序列都相同，就稱它們為**等價狀態**。合併它們可以減少表格的列數。怎麼知道未來的輸出也相同？把狀態先依輸出分組，再比較箭頭指向哪一組。
+如果從兩個狀態出發，送入任何相同的輸入序列，觀察到的輸出序列都相同，就稱它們為**等價狀態**（equivalent states）。合併它們可以減少表格的列數。怎麼知道未來的輸出也相同？把狀態先依輸出分組，再比較箭頭指向哪一組。
 |現態|x＝0 次態|x＝1 次態|輸出
 |A|B|C|0
 |B|D|B|0
@@ -207,10 +213,10 @@ T 電路是 **Moore**。y 只看現態，只有 11 的輸出是 1。把節點寫
 |D|P|D|1
 反覆檢查，直到各組都不用再拆。若題目是 Mealy，第一輪要把每個輸入對應的輸出排成一列，例如 (0,1) 與 (1,0) 必須分開。
 # 編碼會影響實作成本
-每個狀態都要分配唯一的碼。有 m 個狀態，二進位編碼最少要找出使 2ⁿ ≥ m 的整數 n。剛才由 4 態減為 3 態，仍要兩個正反器。若從 5 態減為 4 態，就能從三個減為兩個。
+為每個狀態分配唯一的碼，這一步稱為**狀態指定**（state assignment）。有 m 個狀態，二進位編碼最少要找出使 2ⁿ ≥ m 的整數 n。剛才由 4 態減為 3 態，仍要兩個正反器。若從 5 態減為 4 態，就能從三個減為兩個。
 編碼也會改變邏輯式。可讓有相似去向的狀態只差一位，試算化簡成本。另一種做法是 one-hot，例如 001、010、100，每個狀態各占一個正反器，直接讀某一位就能辨認當前狀態。
 # 設計例題｜每次看見 101 就輸出 1
-規格是每拍讀入一個 x，當下這一位剛好湊齊 101 就讓 y＝1。允許重疊，因此輸入 10101 應在第 3 拍與第 5 拍命中。用 Mealy 模型，讓現態記住讀到新位元之前，已經對上的最長開頭。
+這個**序列偵測器**（sequence detector）的規格是每拍讀入一個 x，當下這一位剛好湊齊 101 就讓 y＝1。題目寫 **允許重疊**（overlap allowed），因此輸入 10101 應在第 3 拍與第 5 拍命中。用 Mealy 模型，讓現態記住讀到新位元之前，已經對上的最長開頭。
 **S0** 沒有對上。讀到 0 繼續等待，讀到 1 就進入 S1。**S1** 已有 1。讀到 0 得到 10，進入 S2。讀到另一個 1，最新的 1 仍可當開頭，留在 S1。
 **S2** 已有 10。若讀到 0，結尾 100 接不上 101 的任何非空開頭，回 S0。若讀到 1，命中一次。最後的 1 還能開啟下一次比對，所以回到 S1。
 |現態|編碼 AB|x＝0 次態／y|x＝1 次態／y
@@ -220,7 +226,7 @@ T 電路是 **Moore**。y 只看現態，只有 11 的輸出是 1。把節點寫
 |未使用|11|00/0|00/0
 先按輸出分組，S2 與另兩態不同。S0、S1 遇到 0 分別去 S0、S2，也可以區分。三個狀態都得留下。這裡特別指定誤入 11 時不報命中，下一拍回 S0。
 # 從次態表填卡諾圖
-選兩個 D 正反器，Dₐ、Dᵦ 分別抄下次態的左、右位元。先化簡 Dᵦ。卡諾圖（K-map）每格代表一組 ABx。橫向 Bx 採 00、01、11、10 的格雷碼順序，讓左右鄰格只差一位。第一欄與最後一欄也相鄰。
+選兩個 D 正反器，Dₐ、Dᵦ 分別抄下次態的左、右位元。先化簡 Dᵦ。**卡諾圖**（Karnaugh map, K-map）每格代表一組 ABx。橫向 Bx 採 00、01、11、10 的格雷碼順序，讓左右鄰格只差一位。第一欄與最後一欄也相鄰。
 |A ／ Bx|00|01|11|10
 |0|0|1|1|0
 |1|0|1|0|0
@@ -244,18 +250,19 @@ Dₐ 只在 AB＝01、x＝0 時為 1。輸出 y 只在 AB＝10、x＝1 時為 1�
 },
 {
  title:'暫存器與串列運算',desc:'逐拍搬移資料，用一個全加器完成多位元加法。',ref:'6-1、6-2、6-6',min:18,vid:[16,17,18,19],lab:3,
+ en:{"title":"Registers and Serial Arithmetic","idea":"A serial adder processes one bit pair per clock cycle and stores the carry for the next cycle.","question":"Registers A and B initially contain 1011 and 0010. Both shift right, with the old A₀ fed into the leftmost bit of each. What are their contents after two shifts?","reason":"After one shift, A = 1101 and B = 1001. The next bit shifted out of A is also 1, so A = 1110 and B = 1100."},
  body:`# 四個位元如何同時寫入
-一個 D 型正反器能存一個位元。把四個正反器的 CLK 接在一起，就能在同一個有效邊緣把四位元資料 P₃P₂P₁P₀ 寫進**暫存器**（register）。以下把左端 A₃ 當最高位 MSB，右端 A₀ 當最低位 LSB。
-若要在時脈持續跳動時保住資料，可以在每個 D 端前放一個二選一多工器。Load＝1 就選外部資料，Load＝0 就把自己的輸出接回來。第 i 位的接線可寫成
+一個 D 型正反器能存一個位元。把四個正反器的 CLK 接在一起，就能在同一個有效邊緣把四位元資料 P₃P₂P₁P₀ 寫進**暫存器**（register）。以下把左端 A₃ 當**最高位**（most significant bit, MSB），右端 A₀ 當**最低位**（least significant bit, LSB）。
+若要在時脈持續跳動時保住資料，可以在每個 D 端前放一個二選一**多工器**（multiplexer, MUX）。Load＝1 就選外部資料，Load＝0 就把自己的輸出接回來。第 i 位的接線可寫成
 =Dᵢ ＝ Load · Pᵢ ＋ Load′ · Aᵢ
 # 通用移位暫存器的四條路
-要移位，就讓每個 D 端也可以選左鄰或右鄰的舊值。四選一多工器用兩條控制線決定資料來源。取 A＝1010、右移補入 R＝1、左移補入 L＝0、並列輸入 P＝0011。每列都從相同的 A 開始。
-|模式|動作|新的 A₃A₂A₁A₀|結果
-|00|保持|A₃ A₂ A₁ A₀|1010
-|01|右移|R A₃ A₂ A₁|1101
-|10|左移|A₂ A₁ A₀ L|0100
-|11|平行載入|P₃ P₂ P₁ P₀|0011
-右移時最右位移出，從左補一位。左移則相反。若要把整個字清成 0000，另用清除訊號。不同電路的模式編號可能不同，考試先讀題目的控制表。
+在**通用移位暫存器**（universal shift register）中，讓每個 D 端也可以選左鄰或右鄰的舊值。四選一多工器用兩條控制線決定資料來源。取 A＝1010、右移補入 R＝1、左移補入 L＝0、並列輸入 P＝0011。每列都從相同的 A 開始。
+|模式 Mode|動作 Action|新的 A₃A₂A₁A₀|結果
+|00|保持 Hold|A₃ A₂ A₁ A₀|1010
+|01|右移 Shift right|R A₃ A₂ A₁|1101
+|10|左移 Shift left|A₂ A₁ A₀ L|0100
+|11|平行載入 Parallel load|P₃ P₂ P₁ P₀|0011
+**右移**（shift right）時最右位移出，從左補一位。**左移**（shift left）則相反。若要把整個字清成 0000，另用清除訊號。不同電路的模式編號可能不同，考試先讀題目的控制表。
 # 例題｜只用一條資料線複製四個位元
 A、B 都右移，把 A 的輸出 A₀ 同時接回 A 左端和 B 左端。每拍先圈出**舊 A₀**，再把這個值填進兩個暫存器的最高位，其餘各位一起往右一格。
 |拍數|本拍送出的位元|A|B
@@ -264,9 +271,9 @@ A、B 都右移，把 A 的輸出 A₀ 同時接回 A 左端和 B 左端。每�
 |2|1|1001|1010
 |3|1|1100|1101
 |4|0|0110|0110
-四拍後 A 繞一圈回到原值，B 已取得原本的 A。傳 N 位元，這種**串列傳輸**需要 N 拍。若有 N 條資料線可以同時取樣，**平行傳輸**只要一拍。
+四拍後 A 繞一圈回到原值，B 已取得原本的 A。傳 N 位元，這種**串列傳輸**（serial transfer）需要 N 拍。若有 N 條資料線可以同時取樣，**平行傳輸**（parallel transfer）只要一拍。
 # 例題｜用四拍算 0111 ＋ 0011
-兩個暫存器從最低位開始送出 a、b。每拍重用同一個全加器，將和 s 從左端移回 A，並用一個 D 型正反器保留進位 c，起始 c＝0。三個輸入中有奇數個 1，和位就是 1。至少有兩個 1，下一拍就要進位。
+兩個暫存器從最低位開始送出 a、b。每拍重用同一個**全加器**（full adder），將和 s 從左端移回 A，並用一個 D 型正反器保留進位 c，起始 c＝0。三個輸入中有奇數個 1，和位就是 1。至少有兩個 1，下一拍就要進位。
 =s ＝ a ⊕ b ⊕ c　　c⁺ ＝ ab ＋ ac ＋ bc
 |拍數|a、b、舊 c|和 s|新 c|移位後 A
 |1|1、1、0|0|1|0011
@@ -291,16 +298,17 @@ A、B 都右移，把 A 的輸出 A₀ 同時接回 A 左端和 B 左端。每�
 },
 {
  title:'漣波計數器',desc:'從負緣觸發推算除頻、逐級延遲與 BCD 計數。',ref:'6-3、6-6',min:16,vid:[20,21,22],lab:4,
+ en:{"title":"Ripple Counters","idea":"In a ripple counter, a change at one stage can trigger the next stage. The delays add up along the chain.","question":"A six-stage binary ripple counter advances from 011111 to 100000. Each stage has a propagation delay of 15 ns. How long does the last stage take to settle?","reason":"All six stages must toggle in sequence. The total delay is 6 × 15 ns = 90 ns."},
  body:`# 想像里程表進位
 個位由 9 轉到 0，才帶動十位進一格。二進位只有 0 和 1，當最低位由 1 回到 0，左邊一位就要翻轉。沿用這條規則，就能把幾個只會翻轉的正反器接成**漣波計數器**（ripple counter）。
-把每級 T 固定為 1，或把 JK 的 J、K 都設成 1。假設全是負緣觸發，外部 CLK 只進入最低位 Q₀，Q₀ 接到 Q₁ 的時脈端，Q₁ 再接到 Q₂ 的時脈端。各級由不同訊號觸發，因此稱為**非同步計數器**。
+把每級 T 固定為 1，或把 JK 的 J、K 都設成 1。假設全是負緣觸發，外部 CLK 只進入最低位 Q₀，Q₀ 接到 Q₁ 的時脈端，Q₁ 再接到 Q₂ 的時脈端。各級由不同訊號觸發，因此稱為**非同步計數器**（asynchronous counter）。
 |外部下降緣次數|Q₂Q₁Q₀ 穩定值|這一拍的動作
 |0|000|先清零
 |1|001|Q₀ 上升
 |2|010|Q₀ 下降，觸發 Q₁ 上升
 |3|011|Q₀ 上升
 |4|100|Q₀、Q₁ 先後下降，Q₂ 上升
-接下來是 101、110、111、000。每級收到兩次有效邊緣才完成一個高低週期。若外部是 8 MHz，則 Q₀、Q₁、Q₂ 依序為 4、2、1 MHz。這種逐級除二適用於完整的二進位循環。
+接下來是 101、110、111、000。每級收到兩次有效邊緣才完成一個高低週期。若外部是 8 MHz，則 Q₀、Q₁、Q₂ 依序為 4、2、1 MHz。這種**逐級除二**（divide by two at each stage）適用於完整的二進位循環。
 # 例題｜上數還是下數
 把前級 Q 改接成 Q′，保留負緣觸發。Q′ 下降就等於 Q 上升。由 000 開始，第一拍 Q₀ 上升帶動 Q₁ 上升，再帶動 Q₂ 上升，穩定後是 111。第二拍只把 Q₀ 降到 0，得到 110。這正是二進位向下數。
 >先確認時脈腳有沒有小圓圈，再追前一級接的是 Q 還是 Q′。若換成正緣觸發，以上兩種接法的方向會對調。
@@ -312,9 +320,9 @@ A、B 都右移，把 A 的輸出 A₀ 同時接回 A 左端和 B 左端。每�
 |24 ns|0100|Q₁ 歸零
 |36 ns|0000|Q₂ 歸零
 |48 ns|1000|Q₃ 變成 1
-中途的 0000 可能讓「偵測零」的解碼器誤發脈波。若只考慮正反器且每級延遲相同，最壞穩定時間為 n × tₚ。七級各 12 ns 就要 84 ns，並非每一拍都要等這麼久。
+中途的 0000 可能讓「偵測零」的**解碼器**（decoder）誤發脈波。若只考慮正反器且每級延遲相同，最壞穩定時間為 n × tₚ。七級各 12 ns 就要 84 ns，並非每一拍都要等這麼久。
 # 讓每一位只數到 9
-**BCD** 用四位元代表一個十進位數字。十種狀態需要四級，因為 2³＜10≤2⁴。要從 1001 回到 0000，可在四位元漣波上數器加低有效非同步清除。以 Q₃ 為最高位，Q₀ 為最低位。
+**BCD**（binary-coded decimal） 用四位元代表一個十進位數字。十種狀態需要四級，因為 2³＜10≤2⁴。要從 1001 回到 0000，可在四位元漣波上數器加低有效**非同步清除**（asynchronous clear）。以 Q₃ 為最高位，Q₀ 為最低位。
 =CLR_n ＝ (Q₃ · Q₁)′
 從 0000 出發，第一次讓 Q₃ 和 Q₁ 同時為 1 的值是 1010。NAND 輸出立刻變低，四級一起清零。因此 1010 只在清除過程短暫出現，不算第十一個穩態。實體電路還得確認清除脈寬足夠。也可用 JK 回授直接控制各級翻轉，參見 Q4 113 非選第 4 題。
 將個位、十位、百位各做成一個 BCD 計數器，低位數字每次從 9 回到 0 才觸發高一位。這樣 099 的下一拍是 100，999 的下一拍是 000，共 1000 種穩定組合。
@@ -330,22 +338,23 @@ A、B 都右移，把 A 的輸出 A₀ 同時接回 A 左端和 B 左端。每�
 },
 {
  title:'同步計數器設計',desc:'找出進位和借位條件，再加入載入、保持與十進位回捲。',ref:'6-4、6-6',min:18,vid:[23,24,25,26],lab:5,
+ en:{"title":"Synchronous Counter Design","idea":"All flip-flops share a clock. The control logic determines which bits will toggle at the next active edge.","question":"A four-bit up counter is at 1111. Count = 1, Load = 1, P = 0011, and Clear = 0. Using the control table, find the next state and the carry request.","reason":"Load takes priority over Count. The counter loads 0011, and the carry request is 0 because no count occurs."},
  body:`# 把進位條件放在時脈邊緣之前
-觀察 0111 加一成為 1000。最低位每拍都要翻，其餘某一位只有在它右邊全是 1 時才會收到進位。若先用 AND 閘判斷哪些位元該翻轉，再用同一條 CLK 觸發所有正反器，就得到**同步計數器**。
-以下把狀態由左到右寫成 A₃A₂A₁A₀，計數致能為 E。用 T 正反器時，T＝1 就翻轉。若改用 JK，將 J 和 K 一起接到同一個 T 條件即可。
+觀察 0111 加一成為 1000。最低位每拍都要翻，其餘某一位只有在它右邊全是 1 時才會收到**進位**（carry）。若先用 AND 閘判斷哪些位元該翻轉，再用同一條 CLK 觸發所有正反器，就得到**同步計數器**（synchronous counter）。
+以下把狀態由左到右寫成 A₃A₂A₁A₀，**計數致能**（count enable）為 E。用 T 正反器時，T＝1 就翻轉。若改用 JK，將 J 和 K 一起接到同一個 T 條件即可。
 |控制端|向上數|向下數
 |T₀|E|E
 |T₁|E A₀|E A₀′
 |T₂|E A₁ A₀|E A₁′ A₀′
 |T₃|E A₂ A₁ A₀|E A₂′ A₁′ A₀′
-向下數時，只有右邊全是 0 才需要向該位借位。用 U＝1 表示向上，U＝0 表示向下，可在兩欄之間選擇。以第二高位為例，將兩種情況各自寫出再取 OR。
+向下數時，只有右邊全是 0 才需要向該位**借位**（borrow）。用 U＝1 表示向上，U＝0 表示向下，可在兩欄之間選擇。以第二高位為例，將兩種情況各自寫出再取 OR。
 =T₂ ＝ E(U A₁ A₀ ＋ U′ A₁′ A₀′)　　A₂⁺ ＝ A₂ ⊕ T₂
 # 例題｜從 1011 走一拍
 E＝1、U＝1。右邊兩位都是 1，所以 T₀、T₁、T₂ 都是 1。但 A₂＝0 擋住了往最高位的進位，故 T₃＝0。把四位元的翻轉條件一次算完，再與現態做 XOR。
 =1011 ⊕ 0111 ＝ 1100
 反過來從 1100 向下數，最低兩位為 00，T₃T₂T₁T₀ 又是 0111，恰好回到 1011。同步接法省去逐級傳遞時脈的等待，仍需留時間給組合邏輯計算。
 # 載入、計數與保持，誰優先
-一個四位元上數器可以用多工器選擇下一筆資料。下表假設 Clear 高有效且非同步，Load 優先於 Count。X 代表這條輸入在該列不影響結果。
+一個四位元上數器可以用多工器選擇下一筆資料。下表假設 Clear 高有效且非同步，**平行載入**（parallel load）優先於計數，也就是 Load 優先於 Count。X 代表這條輸入在該列不影響結果。
 |Clear|Load|Count|動作
 |1|X|X|立即清零
 |0|1|X|下個正緣載入 P
@@ -376,15 +385,16 @@ E＝1、U＝1。右邊兩位都是 1，所以 T₀、T₁、T₂ 都是 1。但 
 },
 {
  title:'環形與強生計數器',desc:'比較三種時序訊號產生法，學會兩輸入解碼與無效狀態修正。',ref:'6-5、6-6',min:18,vid:[27,28,29,30],lab:6,
+ en:{"title":"Ring and Johnson Counters","idea":"A ring counter feeds the last bit back directly. A Johnson counter feeds back its complement.","question":"A Johnson counter starts at ABCE = 0000. What is its state after six clock pulses? Which two-input AND gate detects this state in the normal cycle?","reason":"The counter reaches 1111 after four pulses, then 0111 and 0011. Only 0011 has B = 0 and C = 1 in this cycle, so use B′C."},
  body:`# 先找出重複的路徑
-計數器是一種按預定順序轉換狀態的暫存器。只要依序走過 N 個不同狀態再回到起點，就稱為**模 N** 計數器。狀態編碼可以跳號。例如 000 → 010 → 011 → 110 → 100 → 000，共五種狀態，從 000 走七拍等於先繞一圈再走兩拍，停在 011。
-若每圈只在某一狀態發出一次脈波，輸入頻率 f 就變成 f／N。這樣的除頻輸出每 N 拍亮一拍，高電位所占比例為 1／N。
+計數器是一種按預定順序轉換狀態的暫存器。只要依序走過 N 個不同狀態再回到起點，就稱為**模 N**（modulo N） 計數器。狀態編碼可以跳號。例如 000 → 010 → 011 → 110 → 100 → 000，共五種狀態，從 000 走七拍等於先繞一圈再走兩拍，停在 011。
+若每圈只在某一狀態發出一次脈波，輸入頻率 f 就變成 f／N。這就是**除頻**（frequency division）。輸出每 N 拍亮一拍，高電位所占比例稱為**工作週期**（duty cycle），此處為 1／N。
 # 環形計數器讓一個 1 輪流移動
-想讓四盞指示燈每拍換下一盞亮。用四個共用 CLK 的 D 正反器，按 A、B、C、E 順序串接，把最後一級的 E 直接接回 A 的輸入。啟動時預設 A＝1，其餘清為 0。
+想讓四盞指示燈每拍換下一盞亮，可以用**環形計數器**（ring counter）。用四個共用 CLK 的 D 正反器，按 A、B、C、E 順序串接，把最後一級的 E 直接接回 A 的輸入。啟動時預設 A＝1，其餘清為 0。
 =ABCE　1000 → 0100 → 0010 → 0001 → 1000
 每次恰有一位為 1，稱為**獨熱碼**（one-hot）。每一位就能直接控制一盞燈。k 級有 k 個正常狀態，不需要再解碼。若全部清為 0，每次送回的仍是 0，燈就不會亮。
 # 強生計數器改用反相回授
-現在把最後一級的 E′ 接回第一級，得到**強生計數器**（Johnson counter），也稱扭環計數器。以 0000 起步，每拍把 E 的反相值補在最左端，其餘各位右移。
+現在把最後一級的 E′ 接回第一級，得到**強生計數器**（Johnson counter），也稱**扭環計數器**（twisted ring counter）。以 0000 起步，每拍把 E 的反相值補在最左端，其餘各位右移。
 =A⁺ ＝ E′　　B⁺ ＝ A　　C⁺ ＝ B　　E⁺ ＝ C
 |拍數|現態 ABCE|下拍補入 E′|只在本列為 1 的解碼式
 |0|0000|1|A′E′
@@ -398,7 +408,7 @@ E＝1、U＝1。右邊兩位都是 1，所以 T₀、T₁、T₂ 都是 1。但 
 先用四拍填滿 1，再用四拍填滿 0，第八拍回到 0000。一般 k 級的正常循環長度為 2k。看第 3 拍的 1110，從左向右第一次由 1 轉到 0 的地方在 C 和 E 之間。只要一個兩輸入 AND 計算 CE′ 就能辨認這一拍。
 全 0 和全 1 沒有相鄰的轉折，改看首尾兩位。在這八列中，只有 0000 的首尾都是 0，只有 1111 的首尾都是 1。
 # 為什麼會卡在錯誤循環
-四位元有 16 種編碼，正常強生循環只用 8 種。若誤入 0100，套用原方程會得到另一圈。
+四位元有 16 種編碼，正常強生循環只用 8 種，其餘 8 種為**未使用狀態**（unused states）。若誤入 0100，套用原方程會得到另一圈。
 =0100 → 1010 → 1101 → 0110 → 1011 → 0101 → 0010 → 1001 → 0100
 這時 CE′ 對 0010 也會亮，原先的解碼條件就失去唯一性。除了啟動時確實清零，也能修改 C 級的輸入，讓電路自行返回正常循環。
 =C⁺ ＝ (A ＋ C)B

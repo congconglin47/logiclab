@@ -198,3 +198,16 @@ main:focus-visible{outline:none}
 .self select{font-weight:600;padding:9px 10px}.pract .choice:disabled{cursor:default}.sheet small{display:block;margin-top:7px}
 @media(max-width:890px){.yearPicker{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.yearPicker .btn{padding:0 10px}}
 @media(max-width:620px){#yearPanel{padding:18px}#yearPanel h2{font-size:20px}.yearPicker{margin:13px 0;gap:10px}.yearPicker .btn{min-height:43px;height:auto;gap:6px}.yearPicker select{padding:4px 5px;font-size:15px;height:42px}.paperSummary{padding:12px 0}.paperSummary .paperInfo{font-size:13px;line-height:1.8}.directory .qrow small{min-width:0}.directory .qrow{display:grid;grid-template-columns:1fr auto}.directory .qrow small{grid-column:1/3}.self label{width:100%}.result .self button{flex:auto}.history b{font-size:14px}.paperInfo{line-height:1.8}}
+
+.unitEn,.enLine,.enPrompt{display:block;font-weight:500;letter-spacing:normal;line-height:1.5;text-wrap:pretty}
+.unitEn{font-size:14px;color:#526785;margin:3px 0 8px}
+.lesson h1 .unitEn{font-size:clamp(18px,2.2vw,22px);color:#34558b;margin:4px 0 12px}
+.enLine{font-size:16px;color:#435d80;margin-top:7px}
+.enPrompt{color:#1c489f;font-size:17px;margin:12px 0 7px;font-weight:600}
+.prose p [lang=en],.inLesson b [lang=en]{color:#385a8b;font-size:.95em;font-weight:500}
+.prose th{white-space:normal;overflow-wrap:normal;word-break:normal}
+.terms{margin:4px 0 18px;font-size:15px}
+.terms dl{margin:10px 0}
+.terms dl div{display:grid;grid-template-columns:1.25fr 1fr;gap:10px;padding:7px 0;border-top:1px solid #d7e2f3;line-height:1.5;overflow-wrap:anywhere}
+.terms dt{color:#24477e;font-weight:600}.terms dd{margin:0}
+@media(max-width:600px){.enPrompt,.enLine{font-size:15px}.terms{font-size:14px}}

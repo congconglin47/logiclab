@@ -54,7 +54,7 @@ function cards(ids){
  return ids.map(n=>{
  const l=lessons[n],done=has(db.done,n)
  return `<article class="card"><a href="#lesson/${n}"><div class="cover tone${n}"><small>${done?ic('check',14)+' 已完成':'UNIT '+pad(n)}</small>${drawing(n)}</div>
- <div class="cardbody"><h3>${l.title}</h3><p>${l.desc}</p>
+ <div class="cardbody"><h3>${l.title}${english(l.en.title,"unitEn")}</h3><p>${l.desc}</p>
  <div class="meta">${ic('time',16)}${l.min} 分鐘<b></b>${ic('play',16)}${l.vid.length} 部影片 ${ic('arrow',19)}</div></div></a>${markBtn(n)}</article>`
  }).join('')
 }
@@ -72,9 +72,14 @@ function overview(){
 function saved(){
  return section('BOOKMARKS','我的收藏','隨時回到收藏的單元，或重練答錯的題目。')+`<div class="actions bottomGap">${link('錯題本（'+db.wrong.length+'）','mistakes','exam')}${link('所有單元','home','book')}</div>`+(db.marks.length?'<div class="cards">'+cards(db.marks)+'</div>':'<div class="panel empty">還沒有收藏。點選課程卡片上的書籤，就能把單元存到這裡。</div>')
 }
+const english=(s,cls='enLine')=>'<span lang="en" class="'+cls+'">'+esc(s)+'</span>'
+function vocabulary(l){
+ const rows=Array.from(l.body.matchAll(/\*\*([^*\n]+)\*\*（([a-zA-Z][^）\n]*)）/g),([,zh,en])=>'<div><dt lang="en">'+esc(en)+'</dt><dd>'+esc(zh)+'</dd></div>')
+ return '<details class="terms"><summary>中英術語對照（'+rows.length+'）</summary><dl>'+rows.join('')+'</dl></details>'
+}
 function rich(body){
  const lines=body.trim().split('\n').map(x=>x.trimEnd()).filter(Boolean)
- const emph=x=>esc(x).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+ const emph=x=>esc(x).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/（([a-zA-Z][^）\n]*)）/g,'（<span lang="en">$1</span>）')
  let html='',j=0
  for(let i=0;i<lines.length;i++){
   const s=lines[i],start=s[0]
@@ -95,11 +100,11 @@ function lesson(n){
  const id=past.length+(n-1)*3
  return `<div class="crumb">${link('課程總覽','home','back','inline')}<span>/</span> 第 ${n<7?5:6} 章　${chapters[+(n>6)]}</div>
  <div class="study"><article class="lesson"><div class="row apart"><div class="eyebrow">UNIT ${pad(n)}　·　講義 ${l.ref}</div>${markBtn(n)}</div>
- <h1>${l.title}</h1><p class="lead">${l.desc}</p>${lessonFigure(n)}<div class="prose">${rich(l.body)}</div>
- <section class="panel soft" id="test"><h2>先自己想一遍</h2><p>${l.check[0]}</p>
- <details><summary>查看推理</summary><p>${l.check[1]}</p></details></section>
+ <h1>${l.title}${english(l.en.title,"unitEn")}</h1><p class="lead">${l.desc}${english(l.en.idea)}</p>${lessonFigure(n)}<div class="prose">${rich(l.body)}</div>
+ <section class="panel soft" id="test"><h2>先自己想一遍</h2><p>${english(l.en.question,"enPrompt")}${l.check[0]}</p>
+ <details><summary>查看推理</summary><p>${l.check[1]}${english(l.en.reason)}</p></details></section>
  <div id="quick"><h2>隨堂練習</h2>${practice(id)}</div>
- <div class="panel summary" id="key"><h2>帶走這三個重點</h2>${points(l.recap)}
+ <div class="panel summary" id="key"><h2>帶走這三個重點</h2>${points(l.recap)}${vocabulary(l)}
  <div class="actions">${link('動手模擬','lab/'+l.lab,'flask','btn primary')}${lessonIDs(n).length?btn('練習相關考古題','practice/'+n,'exam'):''}</div></div>
  <section id="watch"><h2>搭配影片</h2><div class="videolist">${l.vid.map(videoLink).join('')}</div></section>
  <section class="notes" id="notes"><h2>我的筆記</h2><textarea aria-label="單元筆記" data-note="${n}" placeholder="記下還不熟的觀念或自己的解法，內容會自動儲存在此瀏覽器。">${esc(db.notes[n])}</textarea></section>
@@ -117,20 +122,21 @@ function sources(){
 let flash=0
 function flashBody(){
  const l=lessons[flash+1]
- return `<div class="row apart"><b class="accent">快速自測　${pad(flash+1)} / 10</b><div class="row">${iconBtn('back','flash/-1','上一張')}${iconBtn('arrow','flash/1','下一張')}</div></div><h2>${l.check[0]}</h2><details><summary>揭曉答案</summary><p>${l.check[1]}</p>${link('回到單元','lesson/'+(flash+1),'book','inline')}</details>`
+ return `<div class="row apart"><b class="accent">快速自測　${pad(flash+1)} / 10</b><div class="row">${iconBtn('back','flash/-1','上一張')}${iconBtn('arrow','flash/1','下一張')}</div></div><h2>${english(l.en.question,"enPrompt")}${l.check[0]}</h2><details><summary>揭曉答案</summary><p>${l.check[1]}${english(l.en.reason)}</p>${link('回到單元','lesson/'+(flash+1),'book','inline')}</details>`
 }
 function review(){
  return section('EXAM REVIEW','考前複習','先遮住答案試著回想，再用下方速查表檢查。')+`
  <div id="flash" class="summary panel">${flashBody()}</div>
  <div class="row apart topGap"><h2>核心公式速查</h2>${btn('列印重點','print','print')}</div>
- <div class="vgrid"><div class="panel"><h3>激發表</h3>${table([['Q → Q⁺','D','T','JK','SR'],['0 → 0','0','0','0X','0X'],['0 → 1','1','1','1X','10'],['1 → 0','0','1','X1','01'],['1 → 1','1','0','X0','X0']])}<p class="muted">X 可任選 0 或 1。此處 SR 為高有效。</p></div>
+ <div class="vgrid"><div class="panel"><h3>激發表 <span lang="en">Excitation table</span></h3>${table([['Q → Q⁺','D','T','JK','SR'],['0 → 0','0','0','0X','0X'],['0 → 1','1','1','1X','10'],['1 → 0','0','1','X1','01'],['1 → 1','1','0','X0','X0']])}<p class="muted">X 可任選 0 或 1。此處 SR 為高有效。</p></div>
  <div class="panel"><h3>分析與設計的順序</h3>${points(['看電路求輸出時，先寫正反器輸入，再代入特性式求次態。','由規格設計電路時，畫狀態圖、化簡、編碼，再依激發表求輸入並化簡。','畫波形先找初值與有效緣，分清楚非同步控制的有效電位。','計數器要逐一檢查所有未用狀態，看能否回到正常循環。'])}</div></div>
- <div class="row apart topGap"><h2>逐單元複習</h2>${link('錯題本（'+db.wrong.length+'）','mistakes','exam','inline')}</div><div class="vgrid review">${allIDs.map(i=>`<section class="panel"><h3>${link(pad(i)+'　'+lessons[i].title+ic('next',18),'lesson/'+i,'','inline')}</h3>${points(lessons[i].recap)}${lessonIDs(i).length?btn('考古練習・'+lessonIDs(i).length+' 題','practice/'+i,'exam','inline'):''}</section>`).join('')}</div>`
+ <div class="row apart topGap"><h2>逐單元複習</h2>${link('錯題本（'+db.wrong.length+'）','mistakes','exam','inline')}</div><div class="vgrid review">${allIDs.map(i=>`<section class="panel"><h3>${link(pad(i)+'　'+lessons[i].title+ic('next',18),'lesson/'+i,'','inline')}${english(lessons[i].en.title,'unitEn')}</h3>${points(lessons[i].recap)}${vocabulary(lessons[i])}${lessonIDs(i).length?btn('考古練習・'+lessonIDs(i).length+' 題','practice/'+i,'exam','inline'):''}</section>`).join('')}</div>`
 }
 function searchResults(s){
- const k=s.toLowerCase().replace(/\s/g,'')
- const match=x=>x.toLowerCase().replace(/\s/g,'').includes(k)
- return allIDs.filter(i=>match(JSON.stringify(lessons[i]))).map(i=>link(pad(i)+'　'+lessons[i].title,'lesson/'+i,'book','video')).join('')+(k?completeIDs.filter(i=>match(bank[i].q+bank[i].topic+bank[i].src)).map(i=>btn(esc(bank[i].src)+' · '+esc(bank[i].topic),'openq/'+i,'exam','video')).join(''):'')||'<p>沒有符合的項目。可以試試「激發表」或「計數器」。</p>'
+ const normalize=x=>x.toLowerCase().replace(/[\s’'‐‑-]/g,'')
+ const k=normalize(s)
+ const match=x=>normalize(x).includes(k)
+ return allIDs.filter(i=>match(JSON.stringify(lessons[i]))).map(i=>link('<span>'+pad(i)+'　'+lessons[i].title+english(lessons[i].en.title,'unitEn')+'</span>','lesson/'+i,'book','video')).join('')+(k?completeIDs.filter(i=>match(bank[i].q+bank[i].topic+bank[i].src)).map(i=>btn(esc(bank[i].src)+' · '+esc(bank[i].topic),'openq/'+i,'exam','video')).join(''):'')||'<p>沒有符合的項目。可以試試「激發表」或「計數器」。</p>'
 }
 function render(reset=true){
  if(modal.open)modal.close()
@@ -149,7 +155,7 @@ function doAction(action,el){
  const [a,b,c]=action.split('/'),n=+b
  switch(a){
  case 'close':modal.close();break
- case 'search':showModal('搜尋教材與考古題','<input type="search" aria-label="搜尋" id="query" placeholder="輸入單元、觀念或試卷年份"><div id="hits">'+searchResults('')+'</div>');$('#query').focus();break
+ case 'search':showModal('搜尋教材與考古題','<input type="search" aria-label="搜尋" id="query" placeholder="輸入中英文術語或試卷年份"><div id="hits">'+searchResults('')+'</div>');$('#query').focus();break
  case 'filter':filter=n;document.querySelectorAll('.filters button').forEach((e,i)=>e.setAttribute('aria-pressed',i===filter));$('#cards').innerHTML=cards(allIDs.filter(i=>!n||(n===1?i<7:i>6)));break
  case 'mark':db.marks=toggle(db.marks,n);save();if(route==='saved')render(false);else el.outerHTML=markBtn(n);toast(has(db.marks,n)?'已加入我的收藏':'已移除收藏');break
  case 'done':db.done=toggle(db.done,n);save();el.outerHTML=btn(has(db.done,n)?'已完成・取消標記':'標記為完成','done/'+n,'check',has(db.done,n)?'btn marked':'btn');toast('已完成 '+db.done.length+' / 10 個單元');break

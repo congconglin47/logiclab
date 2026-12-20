@@ -90,14 +90,14 @@ function drawing(n){
 }
 function lessonFigure(i){
  const values={
-  1:['輸入與回授','左側的 x 與現態 Q 一起進入 AND 閘。這張示意電路的次態是 xQ。'],
-  2:['NOR 型 SR 閂鎖器','沿著兩條交叉線追蹤回授。上方有 R，下方有 S，輸出端的小圓圈代表反相。'],
-  4:['時脈與資料波形','由上往下是 CLK、D、Q。虛線標記正緣，Q 在第 2 個正緣取到 1，在第 4 個正緣取到 0。圖中忽略延遲。'],
-  7:['右移一拍','若左端補 0，1011 變為 0101，右端原本的 1 被移出。'],
-  9:['共同時脈','四個正反器的時脈接在同一條線。若啟用上數，0101 會在下一拍到達 0110。'],
-  10:['反相回授','末級的 0 反相成 1 送回最左邊。圖中的 1100 右移後變成 1110。']
+  1:['輸入與回授','Input and feedback','左側的 x 與現態 Q 一起進入 AND 閘。這張示意電路的次態是 xQ。'],
+  2:['NOR 型 SR 閂鎖器','NOR-based SR latch','沿著兩條交叉線追蹤回授。上方有 R，下方有 S，輸出端的小圓圈代表反相。'],
+  4:['時脈與資料波形','Clock and data waveforms','由上往下是 CLK、D、Q。虛線標記正緣，Q 在第 2 個正緣取到 1，在第 4 個正緣取到 0。圖中忽略延遲。'],
+  7:['右移一拍','One right shift','若左端補 0，1011 變為 0101，右端原本的 1 被移出。'],
+  9:['共同時脈','Shared clock','四個正反器的時脈接在同一條線。若啟用上數，0101 會在下一拍到達 0110。'],
+  10:['反相回授','Inverted feedback','末級的 0 反相成 1 送回最左邊。圖中的 1100 右移後變成 1110。']
  }
  if(!values[i])return ''
- const [title,caption]=values[i]
- return '<figure class="inLesson tone'+i+'">'+drawing(i)+'<figcaption><b>'+title+'</b>'+caption+'</figcaption></figure>'
+ const [title,en,caption]=values[i]
+ return '<figure class="inLesson tone'+i+'">'+drawing(i)+'<figcaption><b>'+title+' <span lang="en">'+en+'</span></b>'+caption+'</figcaption></figure>'
 }

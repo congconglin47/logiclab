@@ -77,6 +77,54 @@ function vocabulary(l){
  const rows=Array.from(l.body.matchAll(/\*\*([^*\n]+)\*\*（([a-zA-Z][^）\n]*)）/g),([,zh,en])=>'<div><dt lang="en">'+esc(en)+'</dt><dd>'+esc(zh)+'</dd></div>')
  return '<details class="terms"><summary>中英術語對照（'+rows.length+'）</summary><dl>'+rows.join('')+'</dl></details>'
 }
+// Each step changes one input. The two latches have complementary enables.
+const edgeTrace=[
+ [0,0,'初始狀態'],[1,0,'CLK ↑，D 仍為 0'],[1,1,'CLK 保持 1，D 變成 1'],
+ [0,1,'CLK ↓，D 仍為 1'],[1,1,'CLK ↑，D 仍為 1'],
+ [1,0,'CLK 保持 1，D 變成 0'],[0,0,'CLK ↓，D 仍為 0']
+]
+function latchState(at,rising){
+ let m=0,q=0
+ for(const [clk,d] of edgeTrace.slice(0,at+1)){
+  if(clk!==rising)m=d
+  else q=m
+ }
+ const [clk,d,event]=edgeTrace[at]
+ return {clk,d,event,m,q,masterOpen:clk!==rising}
+}
+function edgeFrame(at,rising){
+ const {clk,d,event,m,q,masterOpen}=latchState(at,rising)
+ const previous=latchState(Math.max(0,at-1),rising)
+ const cell=(label,value,open)=>'<div class="'+(open?'passing':'')+'">'+label+'<b>'+value+'</b><small>'+(open?'開啟':'保持')+'</small></div>'
+ const note=masterOpen
+  ? '主級讀入 D，M＝'+m+'。從級關閉，所以 Q 保持 '+q+'。'
+  : '主級鎖住 M＝'+m+'。從級讀取 M，Q '+(q===previous.q?'仍為 '+q:'由 '+previous.q+' 變成 '+q)+'。'
+ return `<div class="row apart"><b>${at+1} / ${edgeTrace.length}　${event}</b><span>CLK＝${clk}</span></div>
+ <div class="edgePath"><b>D＝${d}</b>→${cell('主級','M＝'+m,masterOpen)}→${cell('從級','Q＝'+q,!masterOpen)}</div>
+ <div class="edgeNote">${rising?'正緣 ↑':'負緣 ↓'}　${note}</div>`
+}
+function edgeDemo(){
+ return `<div class="edgeDemo" role="group" aria-label="主從式 D 正反器示範" data-at="0" data-rising="0">
+ <b>逐步看 D 如何傳到 Q</b>
+ <div class="edgeModes"><button data-action="edge/down" aria-pressed="true">負緣 ↓</button><button data-action="edge/up" aria-pressed="false">正緣 ↑</button></div>
+ <div class="edgeFrame" aria-live="polite" aria-atomic="true">${edgeFrame(0,0)}</div>
+ <div class="row apart"><button class="btn" data-action="edge/back" disabled>上一步</button><button class="btn primary" data-action="edge/next">下一步</button></div>
+ <small>切換觸發邊緣，對照同一段輸入在這一步的結果。</small></div>`
+}
+function changeEdge(action,el){
+ const box=el.closest('.edgeDemo'),last=edgeTrace.length-1
+ let at=+box.dataset.at
+ if(action==='next')at=at===last?0:at+1
+ if(action==='back')at=Math.max(0,at-1)
+ if(action==='up'||action==='down')box.dataset.rising=action==='up'?'1':'0'
+ const rising=+box.dataset.rising
+ box.dataset.at=at
+ box.querySelector('[data-action="edge/back"]').disabled=at===0
+ box.querySelector('[data-action="edge/next"]').textContent=at===last?'從頭看':'下一步'
+ box.querySelector('[data-action="edge/down"]').setAttribute('aria-pressed',!rising)
+ box.querySelector('[data-action="edge/up"]').setAttribute('aria-pressed',!!rising)
+ box.querySelector('.edgeFrame').innerHTML=edgeFrame(at,rising)
+}
 function rich(body){
  const lines=body.trim().split('\n').map(x=>x.trimEnd()).filter(Boolean)
  const emph=x=>esc(x).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/（([a-zA-Z][^）\n]*)）/g,'（<span lang="en">$1</span>）')
@@ -84,6 +132,7 @@ function rich(body){
  for(let i=0;i<lines.length;i++){
   const s=lines[i],start=s[0]
   if(start==='#') html+='<h2 id="topic'+(++j)+'">'+emph(s.slice(1).trim())+'</h2>'
+  else if(s==='@edgeDemo') html+=edgeDemo()
   else if(start==='>') html+='<aside class="tip"><b>考試提醒</b>'+emph(s.slice(1).trim())+'</aside>'
   else if('|~='.includes(start)){
    const group=[s.slice(1)]
@@ -160,6 +209,7 @@ function doAction(action,el){
  case 'mark':db.marks=toggle(db.marks,n);save();if(route==='saved')render(false);else el.outerHTML=markBtn(n);toast(has(db.marks,n)?'已加入我的收藏':'已移除收藏');break
  case 'done':db.done=toggle(db.done,n);save();el.outerHTML=btn(has(db.done,n)?'已完成・取消標記':'標記為完成','done/'+n,'check',has(db.done,n)?'btn marked':'btn');toast('已完成 '+db.done.length+' / 10 個單元');break
  case 'jump':$('#'+b)?.scrollIntoView({behavior:'smooth'});break
+ case 'edge':changeEdge(b,el);break
  case 'print':window.print();break
  case 'flash':flash=(flash+n+10)%10;$('#flash').innerHTML=flashBody();break
  case 'lab':labAct(b,c);break

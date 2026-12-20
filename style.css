@@ -210,4 +210,17 @@ main:focus-visible{outline:none}
 .terms dl{margin:10px 0}
 .terms dl div{display:grid;grid-template-columns:1.25fr 1fr;gap:10px;padding:7px 0;border-top:1px solid #d7e2f3;line-height:1.5;overflow-wrap:anywhere}
 .terms dt{color:#24477e;font-weight:600}.terms dd{margin:0}
+.edgeDemo{border:1px solid #ceddf7;border-radius:14px;background:#f5f8ff;padding:clamp(12px,3vw,24px);font-size:16px;line-height:1.6}
+.edgeModes{display:flex;gap:4px;background:#e5edfc;padding:4px;border-radius:11px;margin:12px 0 16px}
+.edgeModes button{flex:1;border-radius:8px;color:#39506c;min-height:40px;font-weight:650}
+.edgeModes [aria-pressed=true]{color:#194bba;background:white;box-shadow:0 1px 5px #183c781c}
+.edgeFrame .row{font-size:14px;gap:4px;flex-wrap:wrap}
+.edgePath{display:grid;grid-template-columns:auto auto 1fr auto 1fr;align-items:center;text-align:center;gap:clamp(3px,1vw,12px);margin:14px 0;color:#50617b}
+.edgePath div{border:1px solid #ced8e6;background:white;border-radius:10px;padding:10px 0;font-size:14px}
+.edgePath .passing{background:#e1f7f1;color:#076652;border-color:#56bba6}
+.edgePath b{display:block;font-size:clamp(16px,2.4vw,21px);color:var(--ink)}
+.edgeNote{min-height:3.2em;margin-bottom:12px}
+.edgeDemo>small{display:block;color:#526785;margin-top:10px}
+.edgeDemo button:disabled{opacity:.5;cursor:default}
+@media print{.edgeDemo{display:none}}
 @media(max-width:600px){.enPrompt,.enLine{font-size:15px}.terms{font-size:14px}}

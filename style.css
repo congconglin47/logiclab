@@ -215,12 +215,19 @@ main:focus-visible{outline:none}
 .edgeModes button{flex:1;border-radius:8px;color:#39506c;min-height:40px;font-weight:650}
 .edgeModes [aria-pressed=true]{color:#194bba;background:white;box-shadow:0 1px 5px #183c781c}
 .edgeFrame .row{font-size:14px;gap:4px;flex-wrap:wrap}
-.edgePath{display:grid;grid-template-columns:auto auto 1fr auto 1fr;align-items:center;text-align:center;gap:clamp(3px,1vw,12px);margin:14px 0;color:#50617b}
-.edgePath div{border:1px solid #ced8e6;background:white;border-radius:10px;padding:10px 0;font-size:14px}
-.edgePath .passing{background:#e1f7f1;color:#076652;border-color:#56bba6}
-.edgePath b{display:block;font-size:clamp(16px,2.4vw,21px);color:var(--ink)}
+.wireFigure{margin:22px 0;padding:16px 18px;border-radius:14px;border:1px solid var(--line);background:#f8faff}
+.wireHead{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 10px;font-size:16px;line-height:1.45}
+.wireHead span{display:block;color:#526785;font-size:14px;font-weight:500}
+.wireZoom{display:inline-flex;align-items:center;gap:5px;font-size:14px;font-weight:600;min-height:40px;color:#184fb5}
+.wireZoom:before{content:'＋';font-size:18px}.wireZoom[aria-pressed=true]:before{content:'−'}
+.wireView{margin:12px 0;max-width:100%;overflow:auto;background:white;border-radius:10px;border:1px solid #e2eaf6;scrollbar-color:#a5bad7 #edf2f9}
+.wireView svg{margin:0 auto;width:100%;max-width:700px;height:auto}
+.magnified .wireView svg{width:145%;min-width:680px;max-width:none}
+.wireFigure figcaption{font-size:15px;line-height:1.75;color:#405573}
+.magnified .wireView:after{content:'左右滑動查看完整接線';position:sticky;left:0;display:block;text-align:center;color:#53647b;font-size:13px}
+@media(max-width:600px){.wireFigure{padding:12px}.wireHead{font-size:15px}.wireZoom{min-height:36px}.wireView{margin:8px 0}}
 .edgeNote{min-height:3.2em;margin-bottom:12px}
 .edgeDemo>small{display:block;color:#526785;margin-top:10px}
 .edgeDemo button:disabled{opacity:.5;cursor:default}
-@media print{.edgeDemo{display:none}}
+@media print{.edgeDemo,.wireFigure{break-inside:avoid}.edgeModes,.wireZoom,.magnified .wireView:after{display:none}.magnified .wireView svg{width:100%;min-width:0}}
 @media(max-width:600px){.enPrompt,.enLine{font-size:15px}.terms{font-size:14px}}

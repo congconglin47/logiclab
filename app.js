@@ -95,21 +95,21 @@ function latchState(at,rising){
 function edgeFrame(at,rising){
  const {clk,d,event,m,q,masterOpen}=latchState(at,rising)
  const previous=latchState(Math.max(0,at-1),rising)
- const cell=(label,value,open)=>'<div class="'+(open?'passing':'')+'">'+label+'<b>'+value+'</b><small>'+(open?'開啟':'保持')+'</small></div>'
  const note=masterOpen
   ? '主級讀入 D，M＝'+m+'。從級關閉，所以 Q 保持 '+q+'。'
   : '主級鎖住 M＝'+m+'。從級讀取 M，Q '+(q===previous.q?'仍為 '+q:'由 '+previous.q+' 變成 '+q)+'。'
  return `<div class="row apart"><b>${at+1} / ${edgeTrace.length}　${event}</b><span>CLK＝${clk}</span></div>
- <div class="edgePath"><b>D＝${d}</b>→${cell('主級','M＝'+m,masterOpen)}→${cell('從級','Q＝'+q,!masterOpen)}</div>
+ <div class="wireView" tabindex="0">${circuits.pair(rising,{clk,d,m,q,masterOpen})}</div>
  <div class="edgeNote">${rising?'正緣 ↑':'負緣 ↓'}　${note}</div>`
 }
 function edgeDemo(){
  return `<div class="edgeDemo" role="group" aria-label="主從式 D 正反器示範" data-at="0" data-rising="0">
- <b>逐步看 D 如何傳到 Q</b>
+ <div class="wireHead"><b>兩顆 D latch 接成 D flip-flop</b>${circuits.zoom}</div>
+ <small>藍線傳資料，橘線送時脈。兩顆都是 E＝1 才開啟，綠底表示正在傳資料。找找看哪一條橘線經過 NOT。</small>
  <div class="edgeModes"><button data-action="edge/down" aria-pressed="true">負緣 ↓</button><button data-action="edge/up" aria-pressed="false">正緣 ↑</button></div>
  <div class="edgeFrame" aria-live="polite" aria-atomic="true">${edgeFrame(0,0)}</div>
  <div class="row apart"><button class="btn" data-action="edge/back" disabled>上一步</button><button class="btn primary" data-action="edge/next">下一步</button></div>
- <small>切換觸發邊緣，對照同一段輸入在這一步的結果。</small></div>`
+ <small>試著走到第 4 步再切換正、負緣。觀察 NOT 換到另一級後，同一段輸入會讓 Q 變成多少。</small></div>`
 }
 function changeEdge(action,el){
  const box=el.closest('.edgeDemo'),last=edgeTrace.length-1
@@ -123,7 +123,9 @@ function changeEdge(action,el){
  box.querySelector('[data-action="edge/next"]').textContent=at===last?'從頭看':'下一步'
  box.querySelector('[data-action="edge/down"]').setAttribute('aria-pressed',!rising)
  box.querySelector('[data-action="edge/up"]').setAttribute('aria-pressed',!!rising)
+ const left=box.querySelector('.wireView').scrollLeft
  box.querySelector('.edgeFrame').innerHTML=edgeFrame(at,rising)
+ box.querySelector('.wireView').scrollLeft=left
 }
 function rich(body){
  const lines=body.trim().split('\n').map(x=>x.trimEnd()).filter(Boolean)
@@ -133,6 +135,7 @@ function rich(body){
   const s=lines[i],start=s[0]
   if(start==='#') html+='<h2 id="topic'+(++j)+'">'+emph(s.slice(1).trim())+'</h2>'
   else if(s==='@edgeDemo') html+=edgeDemo()
+  else if(s.startsWith('@wire ')) html+=circuits.figure(s.slice(6))
   else if(start==='>') html+='<aside class="tip"><b>考試提醒</b>'+emph(s.slice(1).trim())+'</aside>'
   else if('|~='.includes(start)){
    const group=[s.slice(1)]
@@ -210,6 +213,14 @@ function doAction(action,el){
  case 'done':db.done=toggle(db.done,n);save();el.outerHTML=btn(has(db.done,n)?'已完成・取消標記':'標記為完成','done/'+n,'check',has(db.done,n)?'btn marked':'btn');toast('已完成 '+db.done.length+' / 10 個單元');break
  case 'jump':$('#'+b)?.scrollIntoView({behavior:'smooth'});break
  case 'edge':changeEdge(b,el);break
+ case 'wireZoom':{
+  const box=el.closest('.wireFigure,.edgeDemo')
+  const large=box.classList.toggle('magnified')
+  el.setAttribute('aria-pressed',large)
+  el.textContent=large?'縮回原圖':'放大電路圖'
+  box.querySelector('.wireView').scrollLeft=0
+  break
+ }
  case 'print':window.print();break
  case 'flash':flash=(flash+n+10)%10;$('#flash').innerHTML=flashBody();break
  case 'lab':labAct(b,c);break

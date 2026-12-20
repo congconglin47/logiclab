@@ -23,7 +23,9 @@ const past=[...window.q3,...window.q4,...window.finals]
 const bank=[...past,...window.original]
 const examIDs=bank.map((_,i)=>i).filter(i=>i>=past.length&&(i-past.length)%3!==0)
 const archive=past.map((_,i)=>i)
-const lessonIDs=n=>archive.filter(i=>bank[i].lesson===n)
+const paperIDs=papers.map(p=>p.items.map(q=>bank.push(q)-1))
+const completeIDs=paperIDs.flat()
+const lessonIDs=n=>completeIDs.filter(i=>bank[i].lesson===n)
 const table=rows=>!rows?'':`<div class="scroll"><table>${rows.map((row,i)=>'<tr>'+row.map(t=>i?'<td>'+esc(t)+'</td>':'<th scope="col">'+esc(t)+'</th>').join('')+'</tr>').join('')}</table></div>`
 function section(tag,title,desc=''){return `<div class="pageHead"><div class="eyebrow">${tag}</div><h1>${title}</h1>${desc?'<p>'+desc+'</p>':''}</div>`}
 const btn=(label,action,icon='',style='btn')=>`<button class="${style}" data-action="${action}">${icon?ic(icon,18):''}${label}</button>`
@@ -109,7 +111,7 @@ function points(items){return '<ul>'+items.map(x=>'<li>'+esc(x)+'</li>').join(''
 function sources(){
  return section('RESOURCES','課程影片與教材','依講義章節整理 '+entireList+' 的 30 部對應影片，點選後在 YouTube 開啟。')+
  `<div class="vgrid">${[0,1].map(i=>`<section class="panel"><h2>第 ${i+5} 章　${chapters[i]}</h2><p class="muted">chapter_${i+5}_2012.ppt</p>${videos.map((_,j)=>i===+(j>=15)?videoLink(j+1):'').join('')}</section>`).join('')}</div>
- <section class="panel topGap"><h2>歷屆試卷與考點</h2><p>依 13 份原卷選錄題目。保留題意與數值，部分題幹翻成中文、電路圖另行重繪，重複題目只收錄一次。解答依題意重新推導，設計題可有其他等價解。本頁未提供教師官方解答或原卷下載。</p>
+ <section class="panel topGap"><h2>歷屆試卷與考點</h2><p>依 13 份檔案逐卷整理，共 249 題，子題合列，跨年重複題保留。113 期末原檔缺 Part 2，收錄可見的 85 分。部分題幹翻譯或精簡，圖表重繪或以等價接線、波形序列表示。解答依題意推導，設計題可有其他等價解，非教師官方解答。</p>
  ${table([['原卷','涵蓋主題'],...q3Coverage,...q4Coverage,...finalCoverage])}${link('前往模擬考','exam','exam','btn primary')}</section>`
 }
 let flash=0
@@ -128,7 +130,7 @@ function review(){
 function searchResults(s){
  const k=s.toLowerCase().replace(/\s/g,'')
  const match=x=>x.toLowerCase().replace(/\s/g,'').includes(k)
- return allIDs.filter(i=>match(JSON.stringify(lessons[i]))).map(i=>link(pad(i)+'　'+lessons[i].title,'lesson/'+i,'book','video')).join('')+(k?archive.filter(i=>match(bank[i].q+bank[i].topic+bank[i].src)).slice(0,16).map(i=>btn(esc(bank[i].src)+' · '+esc(bank[i].topic),'openq/'+i,'exam','video')).join(''):'')||'<p>沒有符合的項目。可以試試「激發表」或「計數器」。</p>'
+ return allIDs.filter(i=>match(JSON.stringify(lessons[i]))).map(i=>link(pad(i)+'　'+lessons[i].title,'lesson/'+i,'book','video')).join('')+(k?completeIDs.filter(i=>match(bank[i].q+bank[i].topic+bank[i].src)).map(i=>btn(esc(bank[i].src)+' · '+esc(bank[i].topic),'openq/'+i,'exam','video')).join(''):'')||'<p>沒有符合的項目。可以試試「激發表」或「計數器」。</p>'
 }
 function render(reset=true){
  if(modal.open)modal.close()
@@ -175,6 +177,7 @@ document.addEventListener('change',e=>{
  if(t.id==='selectLesson')location.hash='lesson/'+t.value
  if(t.dataset.lab)labAct(t.dataset.lab,t.value)
  if(t.id==='examSource')setArchiveFilter(t.value)
+ if(t.id==='paperYear')chooseYear(+t.value)
 })
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!modal.open){e.preventDefault();doAction('search')}})
 window.addEventListener('hashchange',()=>render())
